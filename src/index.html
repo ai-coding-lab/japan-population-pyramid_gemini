@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Japan Population Dynamics 1950-2100</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Orbitron', sans-serif;
+            color: #00f2ff;
+        }
+
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 56.25vh; /* 9:16 aspect ratio */
+            max-height: 177.78vw;
+            background: #000;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.2);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hud {
+            position: absolute;
+            pointer-events: none;
+            text-shadow: 0 0 10px #00f2ff, 0 0 20px #00f2ff;
+        }
+
+        .hud-top-left {
+            top: 20px;
+            left: 20px;
+            text-align: left;
+        }
+
+        .hud-top-right {
+            top: 20px;
+            right: 20px;
+            text-align: right;
+        }
+
+        .hud-bottom-left {
+            bottom: 20px;
+            left: 20px;
+            text-align: left;
+        }
+
+        .hud-bottom-right {
+            bottom: 20px;
+            right: 20px;
+            text-align: right;
+        }
+
+        .label {
+            font-size: 10px;
+            opacity: 0.7;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        #center-hud {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #year {
+            font-size: 64px;
+            font-weight: 700;
+            text-shadow: 0 0 20px #00f2ff, 0 0 40px #00f2ff, 0 0 60px #00f2ff;
+            margin: 0;
+            transition: transform 0.1s ease-out;
+        }
+
+        #warning {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 0, 0, 0.05) 0px,
+                rgba(255, 0, 0, 0.05) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            display: none;
+            animation: warning-pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes warning-pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        #warning-text {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff0055;
+            font-size: 24px;
+            font-weight: 700;
+            text-shadow: 0 0 15px #ff0055;
+            letter-spacing: 5px;
+            display: none;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        button {
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid #00f2ff;
+            color: #00f2ff;
+            padding: 5px 15px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: rgba(0, 242, 255, 0.3);
+            box-shadow: 0 0 15px #00f2ff;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            cursor: pointer;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #overlay h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00f2ff;
+        }
+
+        #overlay p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <canvas id="canvas"></canvas>
+        <div id="warning"></div>
+        <div id="warning-text">HYPER-AGING SOCIETY</div>
+
+        <div id="center-hud">
+            <div class="label">TIMELINE</div>
+            <div id="year">1950</div>
+        </div>
+
+        <div class="hud hud-top-left">
+            <div class="label">AGING RATE</div>
+            <div id="aging-rate" class="value">0.0%</div>
+        </div>
+
+        <div class="hud hud-top-right">
+            <div class="label">DEPENDENCY</div>
+            <div id="dependency" class="value">0.0%</div>
+        </div>
+
+        <div class="hud hud-bottom-left">
+            <div class="label">CHILD RATE</div>
+            <div id="child-rate" class="value">0.0%</div>
+        </div>
+
+        <div class="hud hud-bottom-right">
+            <div class="label">TOTAL POP.</div>
+            <div id="total-pop" class="value">0M</div>
+        </div>
+
+        <div id="overlay">
+            <h1>JAPAN POPULATION DYNAMICS</h1>
+            <p>1950 - 2100</p>
+            <p style="margin-top: 40px; font-size: 12px; color: #00f2ff;">TAP TO START ANALYZING</p>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

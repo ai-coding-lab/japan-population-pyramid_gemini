@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary - Japan Population Dynamics</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        :root {
+            --primary: #00f2ff;
+            --secondary: #ff0055;
+            --bg: #000000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #000000, #0a192f, #001f3f, #000000);
+            background-size: 400% 400%;
+            animation: gradientMove 8s ease infinite;
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            max-width: 56.25vh; /* 9:16 */
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .viz-container {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeSlideIn 0.8s ease 1s forwards;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .pyramid-svg {
+            width: 150px;
+            height: 150px;
+            filter: drop-shadow(0 0 10px var(--primary));
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .description {
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeSlideIn 0.8s ease 1.2s forwards;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .prompt-box {
+            width: 100%;
+            background: rgba(0, 242, 255, 0.05);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            padding: 20px;
+            border-radius: 4px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease 2s forwards;
+        }
+
+        .prompt-title {
+            font-size: 12px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .prompt-item {
+            font-size: 13px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid var(--primary);
+            width: 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        .item-1 { animation: typing 1s steps(30, end) 3s forwards; }
+        .item-2 { animation: typing 1s steps(30, end) 4s forwards; }
+        .item-3 { animation: typing 1s steps(30, end) 5s forwards; }
+
+        .source {
+            font-size: 10px;
+            color: #606080;
+            margin-top: 16px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease 5s forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Background particles */
+        .bg-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JAPAN POPULATION<br>DYNAMICS</h1>
+
+        <div class="viz-container">
+            <svg class="pyramid-svg" viewBox="0 0 100 100">
+                <!-- Simple stylized pyramid -->
+                <path d="M50 10 L10 90 L90 90 Z" fill="none" stroke="var(--primary)" stroke-width="1" />
+                <path d="M50 10 L30 90 M50 10 L70 90" stroke="var(--primary)" stroke-width="0.5" opacity="0.5" />
+                <line x1="20" y1="70" x2="80" y2="70" stroke="var(--primary)" stroke-width="0.5" opacity="0.5" />
+                <line x1="30" y1="50" x2="70" y2="50" stroke="var(--primary)" stroke-width="0.5" opacity="0.5" />
+                <line x1="40" y1="30" x2="60" y2="30" stroke="var(--primary)" stroke-width="0.5" opacity="0.5" />
+                <!-- Particles -->
+                <circle cx="50" cy="40" r="1" fill="var(--primary)">
+                    <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="40" cy="60" r="1" fill="var(--primary)">
+                    <animate attributeName="opacity" values="0;1;0" dur="2.5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="60" cy="80" r="1" fill="var(--primary)">
+                    <animate attributeName="opacity" values="0;1;0" dur="1.8s" repeatCount="indefinite" />
+                </circle>
+            </svg>
+        </div>
+
+        <div class="description">
+            1950年から2100年までの日本の人口変遷を<br>
+            高度なパーティクル挙動で可視化。
+        </div>
+
+        <div class="prompt-box">
+            <div class="prompt-title">プロンプト(要約)</div>
+            <div class="prompt-item item-1">・1950-2100年の統計データを粒子化</div>
+            <div class="prompt-item item-2">・少子高齢化に伴う「デケイ(崩壊)」演出</div>
+            <div class="prompt-item item-3">・巨大人口HUDによるリアルタイム解析</div>
+            
+            <div class="source">Data: UN World Population Prospects 2024</div>
+        </div>
+    </div>
+</body>
+</html>
